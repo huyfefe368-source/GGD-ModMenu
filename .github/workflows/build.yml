@@ -10,10 +10,11 @@ jobs:
     runs-on: macos-latest
     steps:
     - uses: actions/checkout@v4
-    - name: Install Theos
+    - name: Install Theos and ldid
       run: |
         git clone --recursive https://github.com/theos/theos.git $HOME/theos
         echo "export THEOS=$HOME/theos" >> $GITHUB_ENV
+        brew install ldid
     - name: Build
       run: |
         export THEOS=$HOME/theos
