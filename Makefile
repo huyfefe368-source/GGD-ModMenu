@@ -7,7 +7,7 @@ include $(THEOS)/makefiles/common.mk
 TWEAK_NAME = GGDMod
 
 GGDMod_FILES = src/Mod.mm
-GGDMod_CFLAGS = -fobjc-arc -Wno-deprecated-declarations
+GGDMod_CFLAGS = -fobjc-arc -Wno-deprecated-declarations -Wno-unused-variable -Wno-error
 GGDMod_FRAMEWORKS = UIKit Foundation
 
 include $(THEOS_MAKE_PATH)/tweak.mk
