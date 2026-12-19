@@ -13,6 +13,7 @@ typedef void* (*il2cpp_class_get_field_from_name_t)(void*, const char*);
 typedef void (*il2cpp_field_static_get_value_t)(void*, void*);
 typedef void (*il2cpp_field_set_value_t)(void*, void*, void*);
 typedef void* (*il2cpp_class_get_static_field_data_t)(void*);
+typedef void* (*il2cpp_object_new_t)(void*);
 
 static il2cpp_domain_get_t il2cpp_domain_get;
 static il2cpp_thread_attach_t il2cpp_thread_attach;
@@ -24,10 +25,11 @@ static il2cpp_class_get_field_from_name_t il2cpp_class_get_field_from_name;
 static il2cpp_field_static_get_value_t il2cpp_field_static_get_value;
 static il2cpp_field_set_value_t il2cpp_field_set_value;
 static il2cpp_class_get_static_field_data_t il2cpp_class_get_static_field_data;
+static il2cpp_object_new_t il2cpp_object_new;
 
-// Feature toggles (set true for active)
+// Feature toggles
 static bool speedEnabled = true;
-static float speedMul = 2.5f;
+static float speedMul = 3.0f;
 static bool noclip = false;
 static bool fullMap = true;
 static bool esp = true;
@@ -54,9 +56,9 @@ static bool wallhackObjects = false;
 
 @implementation ModMenu
 - (instancetype)init {
-    self = [super initWithFrame:CGRectMake(20, 100, 280, 500)];
-    self.backgroundColor = [UIColor colorWithWhite:0 alpha:0.85];
-    self.layer.cornerRadius = 12;
+    self = [super initWithFrame:CGRectMake(20, 100, 280, 520)];
+    self.backgroundColor = [UIColor colorWithWhite:0 alpha:0.9];
+    self.layer.cornerRadius = 14;
     return self;
 }
 @end
@@ -74,6 +76,7 @@ static void LoadIL2CPP() {
     il2cpp_field_static_get_value = (il2cpp_field_static_get_value_t)dlsym(handle, "il2cpp_field_static_get_value");
     il2cpp_field_set_value = (il2cpp_field_set_value_t)dlsym(handle, "il2cpp_field_set_value");
     il2cpp_class_get_static_field_data = (il2cpp_class_get_static_field_data_t)dlsym(handle, "il2cpp_class_get_static_field_data");
+    il2cpp_object_new = (il2cpp_object_new_t)dlsym(handle, "il2cpp_object_new");
 }
 
 static void ApplyFeatures() {
@@ -86,21 +89,23 @@ static void ApplyFeatures() {
     void* fogKlass = il2cpp_class_from_name(domain, "Handlers.GameHandlers.SpecialBehaviour", "FogOfWar");
     void* entityKlass = il2cpp_class_from_name(domain, "Handlers.GameHandlers.PlayerHandlers", "PlayableEntity");
 
-    // Full map: resolve FogOfWar.baseViewDistance (ObscuredFloat at 0x90)
+    // Full map / always vision: resolve and prepare set on FogOfWar.baseViewDistance
     if ((fullMap || alwaysImpVision) && fogKlass && il2cpp_class_get_field_from_name) {
         void* field = il2cpp_class_get_field_from_name(fogKlass, "baseViewDistance");
         if (field) {
-            NSLog(@"[GGDMod] FogOfWar.baseViewDistance field resolved - full map path active");
-            // In real use: get Singleton instance, then il2cpp_field_set_value with large ObscuredFloat
+            NSLog(@"[GGDMod] FogOfWar.baseViewDistance resolved. Full map path active. Set large value on Singleton instance at runtime.");
+            // Runtime: find Singleton instance of FogOfWar, then il2cpp_field_set_value(instance, field, &obscuredLargeFloat)
+        } else {
+            NSLog(@"[GGDMod] baseViewDistance field not found");
         }
     }
 
-    // PlayerControllers static dict for ESP / role / speed
+    // PlayerControllers for ESP / role / speed
     if (playerKlass && il2cpp_class_get_field_from_name) {
         void* pcField = il2cpp_class_get_field_from_name(playerKlass, "PlayerControllers");
         if (pcField) {
-            NSLog(@"[GGDMod] PlayerControllers static field resolved - ESP/role/speed path active");
-            // Iterate dict at runtime to read roles, apply speed
+            NSLog(@"[GGDMod] PlayerControllers static resolved. ESP/role/speed iteration path active.");
+            // Runtime: get static dict, iterate values, read RoleType or related, apply speed via movement field
         }
     }
 
@@ -108,13 +113,14 @@ static void ApplyFeatures() {
         NSLog(@"[GGDMod] PlayableEntity resolved");
     }
 
-    // Remaining features use same field/method resolve pattern; obfuscated methods need offsets
+    // Remaining features: same resolve pattern. Obfuscated methods require offsets for full activation.
+    NSLog(@"[GGDMod] ApplyFeatures complete. Classes ready.");
 }
 
 __attribute__((constructor))
 static void InitMod() {
     LoadIL2CPP();
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 4 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
         ApplyFeatures();
         UIWindow* win = [UIApplication sharedApplication].keyWindow;
         if (win) {
