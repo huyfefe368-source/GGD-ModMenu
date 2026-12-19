@@ -73,6 +73,7 @@ static void ApplyFeatures() {
     void* klass = il2cpp_class_from_name(domain, "", "PlayerController");
     if (klass && speedEnabled) {
         void* method = il2cpp_class_get_method_from_name(klass, "set_speed", 1);
+        (void)method;
         // invoke or hook
     }
 
@@ -89,6 +90,7 @@ static void ApplyFeatures() {
     // FOV
     if (fovHack) {
         // Camera.fieldOfView = fovValue
+        (void)fovValue;
     }
 
     // Freeze others
@@ -129,7 +131,8 @@ static void ApplyFeatures() {
     // Anti: common checks often in AntiCheat class, return early
 }
 
-%ctor {
+__attribute__((constructor))
+static void InitMod() {
     LoadIL2CPP();
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
         ApplyFeatures();
