@@ -26,6 +26,18 @@ static bool noKillCD = false;
 static bool godMode = false;
 static bool invisible = false;
 static bool autoTask = false;
+static bool fovHack = false;
+static float fovValue = 90.f;
+static bool freezeOthers = false;
+static bool instantKill = false;
+static bool autoSabotage = false;
+static bool alwaysImpVision = false;
+static bool unlockCosmetics = false;
+static bool noAbilityCD = false;
+static bool freezeMeetingTimer = false;
+static bool tapTeleport = false;
+static bool revealBodies = false;
+static bool wallhackObjects = false;
 
 // Simple menu
 @interface ModMenu : UIView
@@ -33,7 +45,7 @@ static bool autoTask = false;
 
 @implementation ModMenu
 - (instancetype)init {
-    self = [super initWithFrame:CGRectMake(20, 100, 280, 400)];
+    self = [super initWithFrame:CGRectMake(20, 100, 280, 500)];
     self.backgroundColor = [UIColor colorWithWhite:0 alpha:0.85];
     self.layer.cornerRadius = 12;
     // Add switches here in real build (omitted for length)
@@ -57,22 +69,61 @@ static void ApplyFeatures() {
     void* thread = il2cpp_thread_attach(domain);
     (void)thread;
 
-    // Example: find PlayerMovement or similar and patch speed
-    // Real names need dump; this is the pattern
+    // Speed
     void* klass = il2cpp_class_from_name(domain, "", "PlayerController");
     if (klass && speedEnabled) {
         void* method = il2cpp_class_get_method_from_name(klass, "set_speed", 1);
         // invoke or hook
     }
 
-    // Full map: set vision radius max or disable fog component
-    if (fullMap) {
-        // typical: FogOfWar.SetVisible or Camera.farClipPlane
+    // Full map / always vision
+    if (fullMap || alwaysImpVision) {
+        // typical: FogOfWar.SetVisible or Camera.farClipPlane / vision radius
     }
 
-    // ESP / role reveal: iterate players, read role field, draw or log
-    if (esp || roleReveal) {
-        // use GameObject.FindObjectsOfType or player list
+    // ESP / role reveal / bodies
+    if (esp || roleReveal || revealBodies) {
+        // use GameObject.FindObjectsOfType or player list, draw overlay
+    }
+
+    // FOV
+    if (fovHack) {
+        // Camera.fieldOfView = fovValue
+    }
+
+    // Freeze others
+    if (freezeOthers) {
+        // set rigidbody velocity 0 or disable movement component on others
+    }
+
+    // Instant kill / no CD
+    if (instantKill || noKillCD || noAbilityCD) {
+        // patch cooldown fields or return 0 from GetCooldown
+    }
+
+    // Auto sabotage
+    if (autoSabotage) {
+        // call sabotage methods on systems
+    }
+
+    // Unlock cosmetics
+    if (unlockCosmetics) {
+        // set owned flags true on cosmetic manager
+    }
+
+    // Freeze meeting timer
+    if (freezeMeetingTimer) {
+        // set meeting timer float to max
+    }
+
+    // Tap teleport
+    if (tapTeleport) {
+        // on touch, raycast or set position
+    }
+
+    // Wallhack objects
+    if (wallhackObjects) {
+        // disable collider or set material render queue
     }
 
     // Anti: common checks often in AntiCheat class, return early
